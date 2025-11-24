@@ -27,6 +27,8 @@ pub mod regexpinstr;
 pub mod regexplike;
 pub mod regexpmatch;
 pub mod regexpreplace;
+pub mod regexpinstrfixed;
+pub mod regexpextract;
 
 // create UDFs
 make_udf_function!(regexpcount::RegexpCountFunc, regexp_count);
@@ -34,6 +36,9 @@ make_udf_function!(regexpinstr::RegexpInstrFunc, regexp_instr);
 make_udf_function!(regexpmatch::RegexpMatchFunc, regexp_match);
 make_udf_function!(regexplike::RegexpLikeFunc, regexp_like);
 make_udf_function!(regexpreplace::RegexpReplaceFunc, regexp_replace);
+make_udf_function!(regexpinstrfixed::RegexpInstrFixedFunc, regexp_instr_fixed);
+make_udf_function!(regexpextract::RegexpExtractFunc, regexp_extract);
+
 
 pub mod expr_fn {
     use datafusion_expr::Expr;
@@ -115,6 +120,51 @@ pub mod expr_fn {
         };
         super::regexp_replace().call(args)
     }
+
+    /// Returns index of regular expression matches in a string.
+    pub fn regexp_instr_fixed(
+        values: Expr,
+        regex: Expr,
+        start: Option<Expr>,
+        n: Option<Expr>,
+        endoption: Option<Expr>,
+        flags: Option<Expr>,
+        subexpr: Option<Expr>,
+    ) -> Expr {
+        let mut args = vec![values, regex];
+        if let Some(start) = start {
+            args.push(start);
+        };
+        if let Some(n) = n {
+            args.push(n);
+        };
+        if let Some(endoption) = endoption {
+            args.push(endoption);
+        };
+        if let Some(flags) = flags {
+            args.push(flags);
+        };
+        if let Some(subexpr) = subexpr {
+            args.push(subexpr);
+        };
+        super::regexp_instr_fixed().call(args)
+    }
+
+    /// Extracts the substring matched by the idx-th capture group of the regex.
+    pub fn regexp_extract(
+        values: Expr,
+        regex: Expr,
+        idx: Expr,
+        flags: Option<Expr>,
+    ) -> Expr {
+        let mut args = vec![values, regex, idx];
+
+        if let Some(flags) = flags {
+            args.push(flags);
+        }
+
+        super::regexp_extract().call(args)
+   }
 }
 
 /// Returns all DataFusion functions defined in this package
@@ -125,6 +175,8 @@ pub fn functions() -> Vec<Arc<datafusion_expr::ScalarUDF>> {
         regexp_instr(),
         regexp_like(),
         regexp_replace(),
+        regexp_instr_fixed(),
+        regexp_extract(),
     ]
 }
 
